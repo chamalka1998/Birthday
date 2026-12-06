@@ -23,7 +23,7 @@ button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;paddin
 button:focus-visible{outline:2px solid var(--gold-d);outline-offset:3px}
 i{font-style:normal}
 .fx{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-@keyframes up{from{opacity:0;transform:translateY(22px)}}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @keyframes twinkle{0%,100%{opacity:.1;transform:scale(.6)}50%{opacity:1;transform:scale(1.3)}}
 @keyframes rise{0%{transform:translate3d(0,0,0) rotate(-4deg)}50%{transform:translate3d(calc(var(--sw)*1px),-75vh,0) rotate(4deg)}100%{transform:translate3d(0,-160vh,0) rotate(-4deg)}}
 @keyframes fall{from{transform:translateY(-5vh) rotate(0)}to{transform:translateY(108vh) rotate(380deg)}}
@@ -93,10 +93,17 @@ section{position:relative;z-index:1}
 .dv b:last-child{transform:scaleX(-1)}
 .dv u{width:7px;height:7px;rotate:45deg;background:#C99E52}
 .is-playing .dv{animation:up 1s var(--ease) 2.1s both}
-.cue{position:absolute!important;bottom:max(34px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;font-size:12px;color:var(--gold-d);display:flex;flex-direction:column;align-items:center;gap:6px;opacity:0}
-.is-playing .cue{animation:up 1s var(--ease) 2.8s both}
-.cue svg{width:20px;height:20px;animation:nudge 1.6s ease-in-out infinite}
-@keyframes nudge{50%{transform:translateY(7px)}}
+.cue{position:absolute!important;bottom:max(30px,env(safe-area-inset-bottom));left:50%;translate:-50% 0;display:flex;align-items:center;gap:12px;padding:12px 14px 12px 26px;border-radius:99px;overflow:hidden;background:linear-gradient(135deg,#1B2A4A,var(--ink));color:#FAF4E8;font-size:14px;font-weight:500;letter-spacing:.04em;white-space:nowrap;box-shadow:0 12px 26px -8px rgba(19,28,51,.55);opacity:0}
+.is-playing .cue{animation:up .9s var(--ease) 2.3s both,cuebob 2.2s ease-in-out 3.3s infinite,pulse 2s ease-out 3.3s infinite}
+@keyframes cuebob{50%{translate:-50% 9px}}
+.cue::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.3) 50%,transparent 70%) 150% 0/250% 100%;animation:shine 2.8s linear 3.3s infinite;pointer-events:none}
+@keyframes shine{to{background-position:-50% 0}}
+.cue.gone{opacity:0!important;pointer-events:none}
+.cue:active{scale:.96}
+.cue svg{width:30px;height:30px;padding:4px;border-radius:50%;background:var(--gold);color:var(--ink);overflow:hidden}
+.cue svg path{animation:chev 1.5s ease-in-out infinite}
+.cue svg path:nth-child(2){animation-delay:.25s}
+@keyframes chev{0%{opacity:0;transform:translateY(-5px)}40%{opacity:1}100%{opacity:0;transform:translateY(5px)}}
 .flk{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .flk i{position:absolute;top:0;opacity:.7;animation:fall linear infinite}
 
@@ -204,9 +211,9 @@ section{position:relative;z-index:1}
     <div class="hb">Happy Birthday</div>
     <h1 class="name">Nangi</h1>
     <div class="dv"><b></b><u></u><b></b></div>
-    <div class="cue">Scroll for your memories
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
-    </div>
+    <button class="cue" id="cue" aria-label="Scroll down to your memories">Scroll down
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6 6-6"/><path d="M6 12l6 6 6-6"/></svg>
+    </button>
   </section>
 
   <section class="mem">
@@ -294,6 +301,11 @@ function openGift(){
   setTimeout(()=>{gate.classList.add('done');document.body.classList.remove('locked')},2900);
 }
 gift.onclick=$('#cta').onclick=openGift;
+
+/* scroll-down button */
+const cue=$('#cue');
+cue.onclick=()=>document.querySelector('.mem').scrollIntoView({behavior:'smooth'});
+addEventListener('scroll',()=>cue.classList.toggle('gone',scrollY>80),{passive:true});
 
 /* replay */
 const toTop=()=>new Promise(r=>{scrollTo({top:0,behavior:'smooth'});const t=Date.now();(function c(){scrollY<4||Date.now()-t>2500?r():requestAnimationFrame(c)})()});
